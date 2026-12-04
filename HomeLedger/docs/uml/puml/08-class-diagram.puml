@@ -1,0 +1,116 @@
+@startuml
+title Диаграмма классов системы HomeLedger v1.0.0
+
+package "STL / OS (C++17)" #DCEEFF {
+  class "std::vector<T>" as StdVector
+  class "std::filesystem::path" as StdPath
+  class "Win32 ReadConsoleW / POSIX" as OsConsole
+}
+
+package "HomeLedger::UI" {
+  class App {
+    - dataDir_ : std::string
+    - ledger_ : Ledger
+    - undoStack_ : std::vector<Ledger>
+    - viewMonth_ : YearMonth
+    + run(argc : int, argv : char**) : int
+    - addOperation(type : OpType) : void
+    - handleQuickInput(line : std::string) : void
+    - pushUndo() : void
+    - undoLast() : void
+  }
+  class Console {
+    - colorEnabled_ : bool
+    + initUtf8(forceColor : bool) : void
+    + readLine(prompt : std::string) : std::string
+    + printBar(pct : int, width : int) : void
+  }
+}
+
+package "HomeLedger::Core (ledger_core)" {
+  class Ledger {
+    - ops_ : std::vector<Operation>
+    - wallets_ : std::vector<std::string>
+    - categories_ : std::vector<Category>
+    - budgets_ : std::vector<Budget>
+    - goals_ : std::vector<SavingsGoal>
+    - recurring_ : std::vector<RecurringRule>
+    - debts_ : std::vector<Debt>
+    + validate(op : Operation) : std::string
+    + add(op : Operation) : int
+    + walletBalance(w : std::string) : Money
+    + search(q : std::string) : std::vector<Operation>
+    + contributeGoal(id : int, sum : Money) : bool
+    + applyAllDueRecurring(d : Date) : int
+  }
+  class Analytics {
+    + {static} monthSummary(l : Ledger, ym : YearMonth) : MonthStats
+    + {static} budgetStatus(l : Ledger, cat : std::string, d : Date) : BudgetStatus
+    + {static} healthIndex(l : Ledger, ym : YearMonth) : HealthReport
+    + {static} generateAdvice(l : Ledger, ym : YearMonth) : std::vector<Advice>
+    + {static} parseQuickInput(l : Ledger, s : std::string) : QuickParseResult
+  }
+  class Storage {
+    + {static} load(dir : std::string, l : Ledger) : bool
+    + {static} save(dir : std::string, l : Ledger) : bool
+    + {static} createSnapshot(dir : std::string, name : std::string) : bool
+    + {static} exportMonthCsv(l : Ledger, ym : YearMonth, out : std::string) : bool
+    + {static} exportMonthHtml(l : Ledger, ym : YearMonth, out : std::string) : bool
+  }
+  class Operation {
+    + id : int
+    + type : OpType
+    + amount : Money
+    + category : std::string
+    + wallet : std::string
+    + date : Date
+    + note : std::string
+  }
+  class SavingsGoal {
+    + id : int
+    + name : std::string
+    + targetAmount : Money
+    + savedAmount : Money
+    + deadline : Date
+    + completed : bool
+  }
+  class RecurringRule {
+    + id : int
+    + name : std::string
+    + dayOfMonth : int
+    + amount : Money
+    + lastAppliedYm : std::string
+  }
+  class Debt {
+    + id : int
+    + person : std::string
+    + direction : DebtDir
+    + totalAmount : Money
+    + remainingAmount : Money
+  }
+  class "Money / Date / Text" as BaseTypes {
+    + {static} parseMoney(s : std::string) : std::optional<Money>
+    + {static} formatMoney(m : Money) : std::string
+    + {static} today() : Date
+    + {static} toLowerUtf8(s : std::string) : std::string
+    + {static} htmlEscape(s : std::string) : std::string
+  }
+}
+
+App *-- Ledger : ledger_
+App ..> Console : <<use>>
+App ..> Analytics : <<use>>
+App ..> Storage : <<use>>
+Console ..> OsConsole : <<use>>
+Ledger *-- Operation : ops_
+Ledger *-- SavingsGoal : goals_
+Ledger *-- RecurringRule : recurring_
+Ledger *-- Debt : debts_
+Ledger ..> BaseTypes : <<use>>
+Ledger ..> StdVector : <<use>>
+Analytics ..> Ledger : <<use>>
+Analytics ..> BaseTypes : <<use>>
+Storage ..> Ledger : <<use>>
+Storage ..> Analytics : <<use>>
+Storage ..> StdPath : <<use>>
+@enduml

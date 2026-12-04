@@ -1,0 +1,40 @@
+@startuml
+title Диаграмма развёртывания системы HomeLedger v1.0.0
+
+artifact "<<artifact>> HomeLedger-v1.0.0-win64.zip" as Zip {
+  folder "<<folder>> build/" {
+    file "<<file>> HomeLedger.exe" as Exe
+    file "<<file>> ledger_tests.exe" as TestExe
+    artifact "<<library>> libstdc++ / libgcc (static)" as StdLib
+  }
+  folder "<<folder>> scripts/" {
+    file "<<file>> Запуск_HomeLedger.bat" as Bat
+    file "<<file>> Запуск_HomeLedger_Демо.bat" as DemoBat
+  }
+  folder "<<folder>> data/" {
+    file "<<file>> operations.csv, wallets.csv" as CsvMain
+    file "<<file>> budgets.csv, goals.csv, recurring.csv, debts.csv" as CsvExt
+    folder "<<folder>> backup/snapshots/" {
+      file "<<file>> *.bak, snap_*.csv" as SnapFiles
+    }
+  }
+  folder "<<folder>> reports/" {
+    file "<<file>> report_YYYY-MM.html, .csv" as RepFiles
+  }
+}
+
+component "<<component>> ConsoleUI" as CompUI
+component "<<component>> LedgerCore" as CompCore
+component "<<component>> AnalyticsEngine" as CompAna
+component "<<component>> StorageAndExport" as CompSto
+
+Exe ..> CompUI : <<manifest>>
+Bat ..> CompUI : <<manifest>>
+Exe ..> CompCore : <<manifest>>
+StdLib ..> CompCore : <<manifest>>
+Exe ..> CompAna : <<manifest>>
+CsvMain ..> CompSto : <<manifest>>
+CsvExt ..> CompSto : <<manifest>>
+SnapFiles ..> CompSto : <<manifest>>
+RepFiles ..> CompSto : <<manifest>>
+@enduml

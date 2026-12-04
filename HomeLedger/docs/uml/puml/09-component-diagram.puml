@@ -1,0 +1,29 @@
+@startuml
+title Диаграмма компонентов системы HomeLedger v1.0.0
+
+frame "Система «HomeLedger v1.0.0»" {
+  component "Консольный интерфейс\n(App / Console)" as UI
+  component "Ядро учёта\n(Ledger)" as Core
+  component "Модуль аналитики\nи советов (Analytics)" as Ana
+  component "Движок хранения\nи экспорта (Storage)" as Sto
+  component "Базовые типы\n(Money / Date / Text)" as Base
+  component "Локальные CSV-таблицы\n(data/*.csv)" as Csv
+  component "Менеджер бэкапов\nи снимков (backup/)" as Bak
+  component "Экспорт отчётов\n(Excel CSV / HTML+SVG)" as Exp
+  component "Модульные тесты\n(ledger_tests, 78 проверок)" as Tests
+
+  UI -(0- Core : ILedgerAPI
+  UI -(0- Ana : IAnalyticsAPI
+  UI -(0- Sto : IStorageAPI
+  Core ..> Base : <<use>>
+  Ana -(0- Core : IReadOnlyLedger
+  Ana ..> Base : <<use>>
+  Sto -(0- Csv : ICsvAtomicIO
+  Sto -(0- Bak : ISnapshotIO
+  Sto -(0- Exp : IReportWriter
+  Sto ..> Ana : <<use>>
+  Tests -(0- Core : ILedgerAPI
+  Tests -(0- Ana : IAnalyticsAPI
+  Tests -(0- Sto : IStorageAPI
+}
+@enduml
