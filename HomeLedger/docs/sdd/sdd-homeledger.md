@@ -2,13 +2,13 @@
 
 Для **HomeLedger — Домашняя бухгалтерия**
 
-Версия 2.0 (ЛР № 4 — базовая архитектура, ЛР № 5 — динамическое поведение UML 2.5)
+Версия 2.1 (ЛР № 4 — базовая архитектура, ЛР № 5 — динамическое поведение UML 2.5, ЛР № 6 — статическая структура UML 2.5)
 
 Подготовил: Клещенок Олег Вячеславович, студент гр. 434701
 
 БГУИР, военный факультет, кафедра ЭВМ
 
-2026-11-19
+2026-12-05
 
 ## Оглавление
 
@@ -25,6 +25,7 @@
 | Клещенок О. В. | 2026-11-05 | Первичная архитектура по SRS v0.2 (ЛР № 4, Раунд 1) | 1.0 |
 | Клещенок О. В. | 2026-11-12 | Добавление целей накоплений, регулярных платежей, долгов, быстрого ввода, HTML-дашборда и снимков (ЛР № 4, Раунд 2) | 1.1 |
 | Клещенок О. В. | 2026-11-19 | Внесение UML-моделей динамического поведения, глоссария и дополнительных спецификаций (ЛР № 5) | 2.0 |
+| Клещенок О. В. | 2026-12-05 | Внесение статических диаграмм UML 2.5 (классов, компонентов, развёртывания) и ADR-0007 (ЛР № 6) | 2.1 |
 
 ---
 
@@ -198,18 +199,43 @@
 - **Representation:** Сборка через CMake 3.16+ (MinGW-w64 с флагом `-static` или MSVC) порождает самодостаточный исполняемый файл `HomeLedger.exe` (~2 МБ), не требующий инсталлятора и внешних библиотек (REQ-INST-001). Рабочие файлы размещаются в каталоге `--data` (по умолчанию `./data`), снимки — в `data/backup/snapshots/` с ротацией не более 10 каталогов.
 - **More Information:** Реализует `REQ-INST-001`, `REQ-PORT-001`, `REQ-REL-002..003`.
 
+### DV-011 — Диаграмма классов (Logical / Class Structure, ЛР № 6)
+- **Title:** Статическая объектная структура HomeLedger v1.0.0
+- **Viewpoint:** Логическая / классов (`Logical / Class Structure`)
+- **Representation:** Текстовая модель `docs/uml/puml/08-class-diagram.puml` описывает прикладные классы `App`, `Console`, `Ledger`, `Analytics`, `Storage`, сущности `Operation`, `SavingsGoal`, `RecurringRule`, `Debt`, базовые типы `Money/Date/Text` и внешние интерфейсы C++17 STL / Win32 API.
+
+  ![Диаграмма классов HomeLedger](../uml/images/uml-08-class.png)
+- **More Information:** Реализует `ADR-0001`, `ADR-0002`, `ADR-0007`.
+
+### DV-012 — Диаграмма компонентов (Component Structure, ЛР № 6)
+- **Title:** Компонентная архитектура и интерфейсы HomeLedger v1.0.0
+- **Viewpoint:** Компонентная (`Component Structure`)
+- **Representation:** Текстовая модель `docs/uml/puml/09-component-diagram.puml` раскрывает 9 компонентов в рамке UML с портами, соединителями «шар – гнездо» (`IConsoleIO`, `ILedgerAPI`, `IReadLedger`, `IStorageAPI`, `ICsvAtomicIO`, `IExportBackup`) и зависимостями модульных тестов.
+
+  ![Диаграмма компонентов HomeLedger](../uml/images/uml-09-component.png)
+- **More Information:** Реализует `ADR-0001`, `ADR-0007`.
+
+### DV-013 — Диаграмма развёртывания (Deployment / Physical Packaging, ЛР № 6)
+- **Title:** Физические артефакты и манифестация компонентов HomeLedger v1.0.0
+- **Viewpoint:** Развёртывания (`Deployment / Physical Packaging`)
+- **Representation:** Текстовая модель `docs/uml/puml/10-deployment-diagram.puml` отражает упаковку `HomeLedger.exe`, `libledger_core.a`, `ledger_tests.exe`, статических библиотек `libstdc++.a`/`libgcc.a`/`libwinpthread.a`, скриптов `.bat`, CSV-таблиц `data/` и их манифестацию (`<<manifest>>`) в компоненты.
+
+  ![Диаграмма развёртывания HomeLedger](../uml/images/uml-10-deployment.png)
+- **More Information:** Реализует `ADR-0003`, `ADR-0007`, `REQ-INST-001`.
+
 ---
 
 ## 4. Решения {#4-decisions}
 
 | ID | Заголовок | Статус | Связанные представления |
 |---|---|---|---|
-| [ADR-0001](../adr/0001-layered-architecture-ledger-core.md) | Разделение на слои с независимой библиотекой ядра `ledger_core` | accepted | DV-002, DV-003, DV-005 |
-| [ADR-0002](../adr/0002-integer-kopeck-money.md) | Представление денежных сумм в целых копейках (`long long`) | accepted | DV-004, DV-006 |
-| [ADR-0003](../adr/0003-csv-atomic-storage-and-backups.md) | Локальное CSV-хранилище с атомарной записью и именованными снимками | accepted | DV-004, DV-010 |
-| [ADR-0004](../adr/0004-deterministic-advice-and-health-index.md) | Детерминированные правила советов и композитный индекс финансового здоровья | accepted | DV-006 |
-| [ADR-0005](../adr/0005-dual-export-csv-and-offline-html-dashboard.md) | Двойной экспорт отчётов — табличный CSV и автономный HTML-дашборд с SVG | accepted | DV-006 |
+| [ADR-0001](../adr/0001-layered-architecture-ledger-core.md) | Разделение на слои с независимой библиотекой ядра `ledger_core` | accepted | DV-002, DV-003, DV-005, DV-011, DV-012 |
+| [ADR-0002](../adr/0002-integer-kopeck-money.md) | Представление денежных сумм в целых копейках (`long long`) | accepted | DV-004, DV-006, DV-011 |
+| [ADR-0003](../adr/0003-csv-atomic-storage-and-backups.md) | Локальное CSV-хранилище с атомарной записью и именованными снимками | accepted | DV-004, DV-010, DV-013 |
+| [ADR-0004](../adr/0004-deterministic-advice-and-health-index.md) | Детерминированные правила советов и композитный индекс финансового здоровья | accepted | DV-006, DV-011 |
+| [ADR-0005](../adr/0005-dual-export-csv-and-offline-html-dashboard.md) | Двойной экспорт отчётов — табличный CSV и автономный HTML-дашборд с SVG | accepted | DV-006, DV-012, DV-013 |
 | [ADR-0006](../adr/0006-plantuml-dynamic-behavior-modeling.md) | Механизмы построения, формализм и трассировка динамических UML-диаграмм | accepted | DV-001, DV-007, DV-008, DV-009 |
+| [ADR-0007](../adr/0007-uml-static-models.md) | Статические диаграммы UML 2.5 (классов, компонентов и развёртывания) | accepted | DV-011, DV-012, DV-013 |
 
 ---
 
