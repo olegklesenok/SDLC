@@ -49,4 +49,9 @@ end
 
 App --> User : "✓ Расход №id сохранён" + предупреждение лимита
 deactivate App
+destroy User
+destroy App
+destroy Ledger
+destroy Analytics
+destroy Storage
 @enduml

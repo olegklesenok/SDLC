@@ -45,4 +45,9 @@ Storage --> App : outPath ("report_ГГГГ-ММ.html")
 deactivate Storage
 App --> User : "✓ Отчёт сохранён"
 deactivate App
+destroy User
+destroy App
+destroy Ledger
+destroy Analytics
+destroy Storage
 @enduml
