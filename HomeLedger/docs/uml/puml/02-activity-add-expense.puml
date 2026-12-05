@@ -17,7 +17,6 @@ endif
 if (Данные корректны?) then ([нет])
   |App|
   :Вывод причины ошибки;
-  stop
 else ([да])
   if (amount > walletBalance?) then ([да])
     |Пользователь|
@@ -25,28 +24,42 @@ else ([да])
     if (Подтверждено?) then ([нет])
       |App|
       :Отмена без сохранения;
-      stop
     else ([да])
+      |App|
+      :Сохранить копию в undoStack_;
+      |Ledger|
+      :add(op) — присвоить id;
+      |Storage|
+      :save(ledger) через .tmp и rename;
+      |Analytics|
+      :budgetStatus(ledger, category, date);
+      |App|
+      if (Статус лимита?) then ([Over > 100 %])
+        :Красный алерт «Лимит превышен»;
+      elseif ([Near ≥ 80 %]) then
+        :Жёлтый алерт «Почти исчерпан»;
+      else ([Normal / нет лимита])
+        :Вывод подтверждения и нового баланса;
+      endif
     endif
   else ([достаточно средств])
+    |App|
+    :Сохранить копию в undoStack_;
+    |Ledger|
+    :add(op) — присвоить id;
+    |Storage|
+    :save(ledger) через .tmp и rename;
+    |Analytics|
+    :budgetStatus(ledger, category, date);
+    |App|
+    if (Статус лимита?) then ([Over > 100 %])
+      :Красный алерт «Лимит превышен»;
+    elseif ([Near ≥ 80 %]) then
+      :Жёлтый алерт «Почти исчерпан»;
+    else ([Normal / нет лимита])
+      :Вывод подтверждения и нового баланса;
+    endif
   endif
-endif
-
-|App|
-:Сохранить копию в undoStack_;
-|Ledger|
-:add(op) — присвоить id;
-|Storage|
-:save(ledger) через .tmp и rename;
-|Analytics|
-:budgetStatus(ledger, category, date);
-|App|
-if (Статус лимита?) then ([Over > 100 %])
-  :Красный алерт «Лимит превышен»;
-elseif ([Near ≥ 80 %]) then
-  :Жёлтый алерт «Почти исчерпан»;
-else ([Normal / нет лимита])
-  :Вывод подтверждения и нового баланса;
 endif
 stop
 @enduml
